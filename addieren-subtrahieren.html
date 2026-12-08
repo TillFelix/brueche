@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brüche addieren und subtrahieren</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mut:#5d6678;--line:#d5d9e2;--empty:#eef0f4;--edge:#394052;--a:#2f6fde;--b:#e0771b;--r:#1b8a5a;--onink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1e222b;--ink:#eef0f5;--mut:#a6aebe;--line:#383e4b;--empty:#2b303b;--edge:#c3c9d6;--a:#5b93f5;--b:#f29a45;--r:#4cc38f;--onink:#14161c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;padding:20px}
+main{max-width:900px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 14px}
+h2{font-size:1rem;margin:0 0 10px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--empty);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button[aria-pressed="true"]{background:var(--ink);color:var(--onink);font-weight:600}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.frac{display:flex;flex-direction:column;align-items:center;gap:6px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{font-size:1.4rem;padding:0}
+.num{font-size:2.4rem;font-weight:700;min-width:2.2ch;font-variant-numeric:tabular-nums}
+.stroke{height:4px;width:90px;border-radius:2px;background:currentColor}
+#fa{color:var(--a)}#fb{color:var(--b)}
+.step button{color:var(--ink)}
+#op{font-size:3.4rem;font-weight:700;min-width:60px;text-align:center}
+.small{font-size:.9rem;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 .1em;font-variant-numeric:tabular-nums}
+.fr>span{padding:0 .25em;white-space:nowrap}
+.fr>span:last-child{border-top:2px solid currentColor;align-self:stretch;text-align:center}
+.ca{color:var(--a)}.cb{color:var(--b)}.cr{color:var(--r)}
+.line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:10px;font-size:1.15rem;text-align:center}
+.line.res{font-size:1.45rem;font-weight:600}
+.nw{white-space:nowrap}
+#what{text-align:center;margin:0 0 4px}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pies{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px}
+.grp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.grp .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.grp svg{width:min(42vw,170px);height:auto}
+.opsym{font-size:2.2rem;font-weight:700}
+.p{stroke:var(--edge);vector-effect:non-scaling-stroke}
+.whole{fill:none;stroke:var(--edge);stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.strip{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.strip b{width:4.6em;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.strip svg{flex:1;min-width:0;height:54px;overflow:visible}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--edge);vertical-align:-2px;margin-right:5px}
+.warn{text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:14px}
+[hidden]{display:none!important}
+@media (max-width:520px){body{padding:10px}.num{font-size:1.9rem}#op{font-size:2.4rem;min-width:36px}.step{gap:2px}.step button{min-width:36px}.card{padding:12px 8px}.duel{gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.line{font-size:1.05rem}.strip b{width:3.6em}}
+@media (min-width:860px) and (orientation:landscape){
+ body{padding:2vh 2vw;font-size:clamp(16px,2.2vh,24px)}
+ main{max-width:none}
+ .top{display:flex;justify-content:space-between;align-items:center;gap:2vw;margin-bottom:1.5vh}
+ h1{font-size:clamp(1.3rem,3.6vh,2.1rem);margin:0}
+ .bar{margin:0}
+ .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.6vw;align-items:start}
+ .card{margin-bottom:1.5vh;padding:1.5vh 1.2vw}
+ .step{gap:3px}
+ .step button{min-width:38px;min-height:40px}
+ .num{min-width:1.5ch}
+ .duel{gap:.5vw}
+ .num{font-size:clamp(2.2rem,5.6vh,3.4rem)}
+ #op{font-size:clamp(2.6rem,6vh,4rem)}
+ .stages{margin-bottom:1vh}
+ .stages button{min-height:40px;padding:4px 10px}
+ #what{font-size:1.05rem;margin:0}
+ .line{margin-top:.9vh;font-size:clamp(1.05rem,2.6vh,1.5rem)}
+ .line.res{font-size:clamp(1.3rem,3.2vh,1.9rem)}
+ .grp svg{width:min(21vw,30vh)}
+ .strip svg{height:clamp(36px,6vh,64px)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="var(--empty)"/>
+      <rect width="3.5" height="7" fill="var(--b)"/>
+    </pattern>
+  </defs>
+</svg>
+<main>
+<div class="top">
+  <h1>Brüche addieren und subtrahieren</h1>
+  <div class="bar">
+    <button id="mAdd" aria-pressed="true">Addieren</button>
+    <button id="mSub" aria-pressed="false">Subtrahieren</button>
+    <button id="rand">Zufallsaufgabe</button>
+  </div>
+</div>
+<div class="cols">
+<div class="L">
+  <div class="card">
+    <div class="duel">
+      <div class="frac" id="fa"></div>
+      <div id="op">+</div>
+      <div class="frac" id="fb"></div>
+    </div>
+  </div>
+  <div class="card warn" id="warn" hidden>
+    <p>Beim Subtrahieren muss der erste Bruch mindestens so groß sein wie der zweite.</p>
+    <button id="swap">Brüche tauschen</button>
+  </div>
+  <div class="card" id="calcCard">
+    <div class="stages" id="stages" role="group" aria-label="Schritte"></div>
+    <p id="what" aria-live="polite"></p>
+    <div id="calc"></div>
+  </div>
+</div>
+<div class="R" id="vis">
+  <div class="card">
+    <h2>Torten</h2>
+    <div class="pies" id="pies"></div>
+    <div class="legend small" id="legend"></div>
+  </div>
+  <div class="card">
+    <h2>Bruchstreifen</h2>
+    <div id="bars"></div>
+  </div>
+</div>
+</div>
+</main>
+
+<script>
+const MAXD = 12;
+const S = {a:{n:1,d:2}, b:{n:1,d:3}};
+let mode = 'add', stage = 0;
+const $ = id => document.getElementById(id);
+const gcd = (x,y) => y ? gcd(y,x%y) : x;
+const lcm = (x,y) => x*y/gcd(x,y);
+const fr = (z,n) => `<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (parent, tag, attrs) => {
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e); return e;
+};
+const mk = (len, f) => Array.from({length:len}, (_,i) => f(i));
+const FILL = {a:'var(--a)', b:'var(--b)', r:'var(--r)', x:'url(#hatch)', e:'var(--empty)'};
+
+const STAGES = ['Aufgabe','Gleichnamig machen','Rechnen','Ergebnis'];
+
+function set(key, prop, val){
+  const f = S[key];
+  if(prop==='d') f.d = Math.min(MAXD, Math.max(1,val)); else f.n = val;
+  f.n = Math.max(1, Math.min(f.n, f.d));
+  render();
+}
+function buildControls(key){
+  const box = $('f'+key);
+  const row = (prop,name) => `<div class="step">
+    <button data-p="${prop}" data-s="-1" aria-label="${name} verkleinern">−</button>
+    <span class="num" id="${prop}${key}"></span>
+    <button data-p="${prop}" data-s="1" aria-label="${name} vergrößern">+</button></div>`;
+  box.innerHTML = row('n','Zähler') + '<div class="stroke"></div>' + row('d','Nenner');
+  box.querySelectorAll('button').forEach(b => b.onclick = () =>
+    set(key, b.dataset.p, S[key][b.dataset.p] + Number(b.dataset.s)));
+}
+
+function pieSvg(parent, cells){
+  const k = cells.length;
+  const svg = el(parent,'svg',{viewBox:'0 0 100 100', role:'img'});
+  const sw = k>40 ? 0.4 : 1.2;
+  const pt = fr => { const w = 2*Math.PI*fr - Math.PI/2; return [50+48*Math.cos(w), 50+48*Math.sin(w)]; };
+  cells.forEach((c,i) => {
+    const at = {class:'p', fill:FILL[c], 'stroke-width':sw};
+    if(k===1) el(svg,'circle',{...at, cx:50, cy:50, r:48});
+    else {
+      const [x1,y1] = pt(i/k), [x2,y2] = pt((i+1)/k);
+      el(svg,'path',{...at, d:`M50 50L${x1} ${y1}A48 48 0 0 1 ${x2} ${y2}Z`});
+    }
+  });
+  el(svg,'circle',{class:'whole', cx:50, cy:50, r:48});
+}
+
+function drawStrip(label, cells, k, scale){
+  const row = document.createElement('div');
+  row.className = 'strip';
+  row.innerHTML = `<b>${label}</b>`;
+  $('bars').appendChild(row);
+  const W = 1000, one = W/scale, svg = el(row,'svg',{viewBox:`0 0 ${W} 54`, preserveAspectRatio:'none', role:'img'});
+  const sw = k>40 ? 0.4 : 1.2;
+  cells.forEach((c,i) => el(svg,'rect',{class:'p', x:i*one/k, y:2, width:one/k, height:50, fill:FILL[c], 'stroke-width':sw}));
+  for(let w=0; w<cells.length/k; w++) el(svg,'rect',{class:'whole', x:w*one, y:2, width:one, height:50});
+}
+
+function wholesOf(total, k, f){           // Torten: Liste von Ganzen mit je k Stücken
+  const n = Math.max(1, Math.ceil(total/k));
+  return mk(n, w => mk(k, i => f(w*k+i)));
+}
+
+function render(){
+  const {a,b} = S, sym = mode==='add' ? '+' : '−';
+  for(const key of ['a','b']){
+    const f = S[key], box = $('f'+key);
+    $('n'+key).textContent = f.n; $('d'+key).textContent = f.d;
+    const q = (p,s) => box.querySelector(`[data-p="${p}"][data-s="${s}"]`);
+    q('n',-1).disabled = f.n<=1; q('n',1).disabled = f.n>=f.d;
+    q('d',-1).disabled = f.d<=1; q('d',1).disabled = f.d>=MAXD;
+  }
+  $('op').textContent = sym;
+  $('mAdd').setAttribute('aria-pressed', mode==='add');
+  $('mSub').setAttribute('aria-pressed', mode==='sub');
+
+  const bad = mode==='sub' && a.n*b.d < b.n*a.d;
+  $('warn').hidden = !bad; $('calcCard').hidden = bad; $('vis').hidden = bad;
+  if(bad) return;
+
+  const na=a.n, da=a.d, nb=b.n, db=b.d, k = lcm(da,db), ma=k/da, mb=k/db;
+  const A = na*ma, B = nb*mb, R = mode==='add' ? A+B : A-B;
+  const g = R ? gcd(R,k) : 1, Rn = R/g, Rk = R ? k/g : 1;
+
+  // Schritt-Schalter
+  $('stages').innerHTML = STAGES.map((t,i) => `<button data-i="${i}" aria-pressed="${i===stage}">${i+1} · ${t}</button>`).join('')
+    + `<button id="next" ${stage>=3?'disabled':''}>Weiter ▶</button>`;
+  $('stages').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { stage = Number(b.dataset.i); render(); });
+  $('next').onclick = () => { stage = Math.min(3, stage+1); render(); };
+
+  // Rechnung
+  const expand = (n,d,m,cls) => m>1
+    ? `<span class="${cls}">${fr(n,d)} = ${fr(`${n} · ${m}`,`${d} · ${m}`)} = ${fr(n*m,k)}</span>`
+    : `<span class="${cls}">${fr(n,d)} (Nenner passt schon)</span>`;
+  const mixed = x => `${Math.floor(x/Rk)} ${fr(x%Rk,Rk)}`;
+  let L = `<div class="line res"><span class="ca">${fr(na,da)}</span> ${sym} <span class="cb">${fr(nb,db)}</span></div>`;
+  let what;
+  if(stage===0) what = da===db ? 'Beide Brüche haben denselben Nenner: Die Stücke sind gleich groß.'
+                               : 'Die Nenner sind verschieden, also sind die Stücke verschieden groß. So kann man sie nicht einfach zählen.';
+  if(stage>=1){
+    what = da===db ? 'Die Nenner sind schon gleich, es ist nichts zu tun.'
+                   : `Wir teilen beide Brüche in gleich große Stücke: Hauptnenner kgV(${da}, ${db}) = ${k}.`;
+    if(da!==db) L += `<div class="line">${expand(na,da,ma,'ca')}</div><div class="line">${expand(nb,db,mb,'cb')}</div>`;
+  }
+  if(stage>=2){
+    what = mode==='add' ? 'Jetzt sind die Stücke gleich groß: Wir zählen sie zusammen. Die Zähler werden addiert, der Nenner bleibt.'
+                        : 'Jetzt sind die Stücke gleich groß: Wir nehmen Stücke weg. Die Zähler werden subtrahiert, der Nenner bleibt.';
+    L += `<div class="line res">${fr(A,k)} ${sym} ${fr(B,k)} = ${fr(`${A} ${sym} ${B}`,k)} = ${fr(R,k)}</div>`;
+  }
+  if(stage>=3){
+    let res;
+    if(R===0){ what = 'Es bleibt nichts übrig.'; res = '0'; }
+    else {
+      what = g>1 ? `Das Ergebnis lässt sich kürzen: Zähler und Nenner durch ${g} teilen.` : 'Das Ergebnis lässt sich nicht weiter kürzen.';
+      if(g>1) L += `<div class="line">${fr(R,k)} = ${fr(`${R} : ${g}`,`${k} : ${g}`)} = ${fr(Rn,Rk)}</div>`;
+      res = Rn>Rk ? (Rn%Rk===0 ? `${Rn/Rk}` : `${fr(Rn,Rk)} = ${mixed(Rn)}`) : Rn===Rk ? '1' : fr(Rn,Rk);
+      if(Rn>Rk && Rn%Rk===0) res = `${fr(Rn,Rk)} = ${Rn/Rk}`;
+      if(Rn===Rk) res = `${fr(Rn,Rk)} = 1`;
+    }
+    L += `<div class="line res"><span class="nw"><span class="ca">${fr(na,da)}</span> ${sym} <span class="cb">${fr(nb,db)}</span> = <span class="cr">${res}</span></span></div>`;
+  }
+  $('what').textContent = what;
+  $('calc').innerHTML = L;
+
+  // Bilder: Torten (groups) und Streifen (rows)
+  const cap = (col,x) => `<span class="c${col}">${x}</span>`;
+  let groups = [], rows = [];
+  const ra = (kk,cnt) => mk(kk, i => i<cnt ? 'a':'e'), rb = (kk,cnt) => mk(kk, i => i<cnt ? 'b':'e');
+  if(stage===0){
+    groups = [{w:[ra(da,na)], cap:cap('a',fr(na,da))}, {w:[rb(db,nb)], cap:cap('b',fr(nb,db))}];
+    rows = [{lab:cap('a',fr(na,da)), cells:ra(da,na), k:da}, {lab:cap('b',fr(nb,db)), cells:rb(db,nb), k:db}];
+  } else {
+    const eq = (n,d,m,c) => m>1 ? cap(c,`${fr(n,d)} = ${fr(n*m,k)}`) : cap(c,fr(n,d));
+    const ga = {w:[ra(k,A)], cap:eq(na,da,ma,'a')}, gb = {w:[rb(k,B)], cap:eq(nb,db,mb,'b')};
+    const rowA = {lab:cap('a',fr(A,k)), cells:ra(k,A), k}, rowB = {lab:cap('b',fr(B,k)), cells:rb(k,B), k};
+    if(stage===1){ groups = [ga,gb]; rows = [rowA,rowB]; }
+    else if(stage===2){
+      const f = mode==='add' ? i => i<A ? 'a' : i<A+B ? 'b' : 'e'
+                             : i => i<R ? 'a' : i<A ? 'x' : 'e';
+      groups = [{w:wholesOf(mode==='add'?A+B:A, k, f), cap:fr(R,k)}];
+      rows = [rowA,rowB,{lab:cap('r',fr(R,k)), cells:wholesOf(mode==='add'?A+B:A,k,f).flat(), k}];
+    } else {
+      groups = [{w:wholesOf(Math.max(Rn,1), Rk, i => i<Rn ? 'r':'e'), cap:cap('r', R===0 ? '0' : fr(Rn,Rk))}];
+      rows = [rowA,rowB,{lab:cap('r', R===0 ? '0' : fr(Rn,Rk)), cells:wholesOf(Math.max(Rn,1),Rk,i => i<Rn ? 'r':'e').flat(), k:Rk}];
+    }
+  }
+  const pies = $('pies'); pies.innerHTML = '';
+  groups.forEach((gr,i) => {
+    if(i>0){ const o = document.createElement('div'); o.className='opsym'; o.textContent = sym; pies.appendChild(o); }
+    const d = document.createElement('div'); d.className = 'grp';
+    const r = document.createElement('div'); r.className = 'row'; d.appendChild(r);
+    gr.w.forEach(cells => pieSvg(r, cells));
+    const c = document.createElement('div'); c.innerHTML = gr.cap; c.style.fontWeight = 600; d.appendChild(c);
+    pies.appendChild(d);
+  });
+  $('legend').innerHTML = stage>=2 && mode==='sub'
+    ? `<span><i style="background:var(--a)"></i>bleibt übrig</span><span><i style="background:url(#hatch);background:repeating-linear-gradient(45deg,var(--b) 0 3px,var(--empty) 3px 6px)"></i>weggenommen</span>`
+    : stage===3 ? `<span><i style="background:var(--r)"></i>Ergebnis</span>`
+    : stage===2 ? `<span><i style="background:var(--a)"></i>erster Bruch</span><span><i style="background:var(--b)"></i>zweiter Bruch</span>` : '';
+
+  $('bars').innerHTML = '';
+  const scale = Math.max(1, ...rows.map(r => Math.ceil(r.cells.length / r.k)));
+  rows.forEach(r => drawStrip(r.lab, r.cells, r.k, scale));
+}
+
+function random(){
+  const r = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  let d1 = r(2,12), d2 = r(2,12);
+  S.a = {d:d1, n:r(1,d1)}; S.b = {d:d2, n:r(1,d2)};
+  if(mode==='sub' && S.a.n*S.b.d < S.b.n*S.a.d){ const t = S.a; S.a = S.b; S.b = t; }
+  stage = 0; render();
+}
+
+buildControls('a'); buildControls('b');
+$('mAdd').onclick = () => { mode='add'; render(); };
+$('mSub').onclick = () => { mode='sub'; render(); };
+$('swap').onclick = () => { const t = S.a; S.a = S.b; S.b = t; render(); };
+$('rand').onclick = random;
+render();
+</script>
+</body>
+</html>
