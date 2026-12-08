@@ -9,20 +9,25 @@
        font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f6fb;color:#1f2a44;padding:24px;box-sizing:border-box}
   h1{font-size:2.2rem;margin:0 0 8px}
   p{margin:0 0 32px;color:#55617f}
-  .links{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
-  a{display:block;width:260px;padding:28px 20px;text-align:center;text-decoration:none;font-size:1.25rem;font-weight:600;
-    color:#fff;background:#3b6fd4;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:transform .15s,background .15s}
+  .steps{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;max-width:420px}
+  a{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:20px 22px;text-decoration:none;
+    font-size:1.2rem;font-weight:600;color:#fff;background:#3b6fd4;border-radius:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);transition:transform .15s,background .15s}
   a:hover,a:focus{transform:translateY(-3px);background:#2c58b0}
   a.second{background:#2f9e6b}
   a.second:hover,a.second:focus{background:#237c52}
+  .nr{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;color:#1f2a44;
+      display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700}
+  .arrow{font-size:1.8rem;line-height:1;color:#55617f;margin:8px 0}
 </style>
 </head>
 <body>
   <h1>Brüche</h1>
-  <p>Wähle ein Thema:</p>
-  <div class="links">
-    <a href="darstellen-vergleichen.html">Darstellen und vergleichen</a>
-    <a class="second" href="addieren-subtrahieren.html">Addieren und subtrahieren</a>
+  <p>Bearbeite die Themen der Reihe nach:</p>
+  <div class="steps">
+    <a href="darstellen-vergleichen.html"><span class="nr">1</span>Darstellen und vergleichen</a>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <a class="second" href="addieren-subtrahieren.html"><span class="nr">2</span>Addieren und subtrahieren</a>
   </div>
 </body>
 </html>
