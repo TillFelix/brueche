@@ -43,6 +43,10 @@ button#sign.hidden{background:var(--ink);color:var(--onink)}
 .whole{fill:none;stroke:var(--edge);stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none}
 #why{text-align:center;font-size:1.1rem;margin:12px 0 0}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 .1em;font-variant-numeric:tabular-nums}
+.eqa{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em}
+.eqa .lab{font-size:.85em;white-space:nowrap}
+.eqa .arr{width:3.2em;height:.9em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.eqa .arr.dn{transform:scaleY(-1)}
 .fr>span{padding:0 .25em;white-space:nowrap}
 .fr>span:last-child{border-top:2px solid currentColor;align-self:stretch;text-align:center}
 .ca{color:var(--a)}.cb{color:var(--b)}
@@ -108,6 +112,9 @@ const $ = id => document.getElementById(id);
 const gcd = (x,y) => y ? gcd(y,x%y) : x;
 const lcm = (x,y) => x*y/gcd(x,y);
 const fr = (z,n) => `<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+// Gleichheitszeichen mit runden Pfeilen oben und unten (Schulbuch-Darstellung): op z. B. '· 4' oder ': 3'
+const ARR = '<svg class="arr%s" viewBox="0 0 60 16" aria-hidden="true"><path d="M4 15Q30 -5 56 15"/><path d="M48.4 13.5L56 15L52.6 7.9"/></svg>';
+const eqa = op => `<span class="eqa"><span class="lab">${op}</span>${ARR.replace('%s','')}<span>=</span>${ARR.replace('%s',' dn')}<span class="lab">${op}</span></span>`;
 const cmp = (a,b) => { const l=a.n*b.d, r=b.n*a.d; return l<r?'<':l>r?'>':'='; };
 
 function set(key, prop, val){
@@ -228,10 +235,10 @@ function render(){
   let html = '';
   if(hide) html = 'Welches Zeichen passt: &lt;, = oder &gt;? Tippe auf das Fragezeichen zum Aufdecken.';
   else if(common){
-    // Erweiterungsschritt: 2/3 = (2·4)/(3·4) = 8/12
+    // Erweiterungsschritt: 2/3 =(·4)= 8/12
     const expand = (f,key) => {
       const m = k/f.d;
-      const mid = m>1 ? ` = ${fr(`${f.n} · ${m}`, `${f.d} · ${m}`)} = ${fr(f.n*m, k)}` : '';
+      const mid = m>1 ? ` ${eqa('· '+m)} ${fr(f.n*m, k)}` : '';
       return `<span class="c${key}">${fr(f.n,f.d)}${mid}</span>`;
     };
     if(a.d!==b.d) html += `<div class="line">${expand(a,'a')}</div><div class="line">${expand(b,'b')}</div>`;
