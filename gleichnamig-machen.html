@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gleichnamig machen: der Trick</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mut:#5d6678;--line:#d5d9e2;--empty:#eef0f4;--edge:#394052;--a:#2f6fde;--b:#e0771b;--r:#1b8a5a;--onink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1e222b;--ink:#eef0f5;--mut:#a6aebe;--line:#383e4b;--empty:#2b303b;--edge:#c3c9d6;--a:#5b93f5;--b:#f29a45;--r:#4cc38f;--onink:#14161c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;padding:20px}
+main{max-width:900px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 14px}
+h2{font-size:1rem;margin:0 0 10px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:14px}
+button{font:inherit;color:var(--ink);background:var(--empty);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button[aria-pressed="true"]{background:var(--ink);color:var(--onink);font-weight:600}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.frac{display:flex;flex-direction:column;align-items:center;gap:6px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{font-size:1.4rem;padding:0;color:var(--ink)}
+.num{font-size:2.4rem;font-weight:700;min-width:2.2ch;font-variant-numeric:tabular-nums}
+.stroke{height:4px;width:90px;border-radius:2px;background:currentColor}
+#fa{color:var(--a)}#fb{color:var(--b)}
+#op{font-size:3.4rem;font-weight:700;min-width:60px;text-align:center}
+.small{font-size:.9rem;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 .1em;font-variant-numeric:tabular-nums}
+.fr>span{padding:0 .25em;white-space:nowrap}
+.fr>span:last-child{border-top:2px solid currentColor;align-self:stretch;text-align:center}
+.ca{color:var(--a)}.cb{color:var(--b)}.cr{color:var(--r)}
+.line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:10px;font-size:1.15rem;text-align:center}
+.line.res{font-size:1.45rem;font-weight:600}
+.nw{white-space:nowrap}
+.trick{border:2px solid var(--b);border-radius:12px;padding:8px 12px;text-align:center;font-weight:600;margin-bottom:10px}
+#what{text-align:center;margin:0 0 4px}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.exrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.exrow svg{flex:1 1 230px;max-width:340px;height:auto}
+.pies{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px}
+.grp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.grp .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.grp svg{width:min(42vw,170px);height:auto}
+.opsym{font-size:2.2rem;font-weight:700}
+.strip{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.strip b{width:4.6em;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.strip svg{flex:1;min-width:0;height:54px;overflow:visible}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--edge);vertical-align:-2px;margin-right:5px}
+.warn{text-align:center}
+[hidden]{display:none!important}
+@media (max-width:520px){body{padding:10px}.num{font-size:1.9rem}#op{font-size:2.4rem;min-width:36px}.step{gap:2px}.step button{min-width:36px}.card{padding:12px 8px}.duel{gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.line{font-size:1.05rem}.strip b{width:3.6em}}
+@media (min-width:860px) and (orientation:landscape){
+ body{padding:2vh 2vw;font-size:clamp(16px,2.2vh,24px)}
+ main{max-width:none}
+ .top{display:flex;justify-content:space-between;align-items:center;gap:2vw;margin-bottom:1.5vh}
+ h1{font-size:clamp(1.3rem,3.6vh,2.1rem);margin:0}
+ .bar{margin:0}
+ .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.6vw;align-items:start}
+ .card{margin-bottom:1.5vh;padding:1.5vh 1.2vw}
+ .step{gap:3px}.step button{min-width:38px;min-height:40px}
+ .num{min-width:1.5ch;font-size:clamp(2.2rem,5.6vh,3.4rem)}
+ .duel{gap:.5vw}
+ #op{font-size:clamp(2.6rem,6vh,4rem)}
+ .stages{margin-bottom:1vh}
+ .stages button{min-height:38px;padding:3px 9px}
+ .trick{margin-bottom:1vh}
+ #what{font-size:1.02rem;margin:0}
+ .line{margin-top:.9vh;font-size:clamp(1.05rem,2.6vh,1.5rem)}
+ .line.res{font-size:clamp(1.3rem,3.2vh,1.9rem)}
+ .head{display:none}
+ .exrow svg{flex:1 1 40%;max-width:min(50%,24vh*1.55)}
+ .stages button{font-size:.88rem;padding:3px 8px}
+ .trick{font-size:.82rem;padding:.4vh .6vw}
+ .grp svg{width:min(21vw,30vh)}
+ .strip svg{height:clamp(36px,6vh,64px)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="var(--empty)"/>
+      <rect width="3.5" height="7" fill="var(--b)"/>
+    </pattern>
+  </defs>
+</svg>
+<main>
+<div class="top">
+  <h1>Gleichnamig machen: der Trick</h1>
+  <div class="bar">
+    <button id="mCmp" aria-pressed="true">Vergleichen</button>
+    <button id="mAdd" aria-pressed="false">Addieren</button>
+    <button id="mSub" aria-pressed="false">Subtrahieren</button>
+    <button id="rand">Zufallsaufgabe</button>
+  </div>
+</div>
+<div class="cols">
+<div class="L">
+  <div class="card">
+    <div class="duel">
+      <div class="frac" id="fa"></div>
+      <div id="op">?</div>
+      <div class="frac" id="fb"></div>
+    </div>
+  </div>
+  <div class="card warn" id="warn" hidden>
+    <p>Beim Subtrahieren muss der erste Bruch mindestens so groß sein wie der zweite.</p>
+    <button id="swap">Brüche tauschen</button>
+  </div>
+  <div class="card" id="calcCard">
+    <div class="trick">Trick: Jeden Bruch mit dem Nenner des anderen Bruchs erweitern.</div>
+    <div class="stages" id="stages" role="group" aria-label="Schritte"></div>
+    <p id="what" aria-live="polite"></p>
+    <div id="calc"></div>
+  </div>
+</div>
+<div class="R" id="vis">
+  <div class="card">
+    <h2>Torten</h2>
+    <div class="pies" id="pies"></div>
+    <div class="legend small" id="legend"></div>
+  </div>
+  <div class="card">
+    <h2>Bruchstreifen</h2>
+    <div id="bars"></div>
+  </div>
+</div>
+</div>
+</main>
+
+<script>
+const MAXD = 12;
+const S = {a:{n:2,d:5}, b:{n:3,d:4}};
+let mode = 'cmp', stage = 0;
+const $ = id => document.getElementById(id);
+const gcd = (x,y) => y ? gcd(y,x%y) : x;
+const lcm = (x,y) => x*y/gcd(x,y);
+const fr = (z,n) => `<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (parent, tag, attrs) => {
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e); return e;
+};
+const mk = (len, f) => Array.from({length:len}, (_,i) => f(i));
+const FILL = {a:'var(--a)', b:'var(--b)', r:'var(--r)', x:'url(#hatch)', e:'var(--empty)'};
+const STAGES = ['Aufgabe','Erweitern ①','Erweitern ②','Rechnen','Ergebnis'];
+
+function set(key, prop, val){
+  const f = S[key];
+  if(prop==='d') f.d = Math.min(MAXD, Math.max(1,val)); else f.n = val;
+  f.n = Math.max(1, Math.min(f.n, f.d));
+  render();
+}
+function buildControls(key){
+  const box = $('f'+key);
+  const row = (prop,name) => `<div class="step">
+    <button data-p="${prop}" data-s="-1" aria-label="${name} verkleinern">−</button>
+    <span class="num" id="${prop}${key}"></span>
+    <button data-p="${prop}" data-s="1" aria-label="${name} vergrößern">+</button></div>`;
+  box.innerHTML = row('n','Zähler') + '<div class="stroke"></div>' + row('d','Nenner');
+  box.querySelectorAll('button').forEach(b => b.onclick = () =>
+    set(key, b.dataset.p, S[key][b.dataset.p] + Number(b.dataset.s)));
+}
+
+/* Erweitern/Kürzen mit runden Pfeilen über und unter dem Gleichheitszeichen */
+function exSvg(L, Rt, lab, col, labcol){
+  const s=36, cy=106, xl=58, xe=165, xr=272, h=.5*s;
+  const w = (t,b) => Math.max(String(t).length, String(b).length)*.62*s + .5*s;
+  const frac = (x,t,b) => `<text x="${x}" y="${cy-.56*s+.36*s}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${col}">${t}</text>
+    <text x="${x}" y="${cy+.56*s+.36*s}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${col}">${b}</text>
+    <rect x="${x-w(t,b)/2}" y="${cy-1.6}" width="${w(t,b)}" height="3.2" rx="1.6" fill="${col}"/>`;
+  const arc = up => {
+    const yb = cy + (up?-1:1)*1.32*s, tip = yb + (up?1:-1)*.3*s, aw=.15*s;
+    return `<path d="M ${xl} ${yb} A ${(xr-xl)/2} ${h} 0 0 ${up?1:0} ${xr} ${yb}" fill="none" stroke="${labcol}" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="${xr},${tip} ${xr-aw},${yb-(up?1:-1)*.02*s} ${xr+aw},${yb-(up?1:-1)*.02*s}" fill="${labcol}"/>
+      <text x="${(xl+xr)/2}" y="${yb+(up?-1:1)*(h+.42*s)+.36*.62*s}" text-anchor="middle" font-size="${.62*s}" font-weight="700" fill="${labcol}">${lab}</text>`;
+  };
+  return `<svg viewBox="0 0 330 212" role="img" aria-label="${L[0]}/${L[1]} gleich ${Rt[0]}/${Rt[1]}, ${lab}">
+    ${frac(xl,L[0],L[1])}
+    <text x="${xe}" y="${cy+.36*s}" text-anchor="middle" font-size="${s}" font-weight="700" fill="var(--ink)">=</text>
+    ${frac(xr,Rt[0],Rt[1])}${arc(true)}${arc(false)}</svg>`;
+}
+
+function pieSvg(parent, cells, m){
+  const k = cells.length;
+  const svg = el(parent,'svg',{viewBox:'0 0 100 100', role:'img'});
+  const pt = fr => { const w = 2*Math.PI*fr - Math.PI/2; return [50+48*Math.cos(w), 50+48*Math.sin(w)]; };
+  cells.forEach((c,i) => {
+    const at = {fill:FILL[c]};
+    if(k===1) el(svg,'circle',{...at, cx:50, cy:50, r:48});
+    else { const [x1,y1] = pt(i/k), [x2,y2] = pt((i+1)/k);
+      el(svg,'path',{...at, d:`M50 50L${x1} ${y1}A48 48 0 0 1 ${x2} ${y2}Z`}); }
+  });
+  if(k>1) for(let j=0;j<k;j++){
+    const [x,y] = pt(j/k), main = j%m===0;
+    el(svg,'line',{x1:50,y1:50,x2:x,y2:y,stroke:'var(--edge)','stroke-width':main?1.1:(k>60?.15:.45),opacity:main?1:.75});
+  }
+  el(svg,'circle',{cx:50,cy:50,r:48,fill:'none',stroke:'var(--edge)','stroke-width':2.2});
+}
+function drawStrip(label, cells, k, m, scale){
+  const row = document.createElement('div'); row.className = 'strip';
+  row.innerHTML = `<b>${label}</b>`; $('bars').appendChild(row);
+  const W = 1000, one = W/scale, svg = el(row,'svg',{viewBox:`0 0 ${W} 54`, preserveAspectRatio:'none', role:'img'});
+  cells.forEach((c,i) => el(svg,'rect',{x:i*one/k, y:2, width:one/k+.5, height:50, fill:FILL[c]}));
+  for(let i=1;i<cells.length;i++){
+    const main = i%m===0, whole = i%k===0;
+    el(svg,'line',{x1:i*one/k,y1:2,x2:i*one/k,y2:52,stroke:'var(--edge)','stroke-width':whole?2.6:main?1.2:(k>60?.15:.5),'vector-effect':'non-scaling-stroke',opacity:main?1:.75});
+  }
+  el(svg,'rect',{x:0,y:2,width:Math.ceil(cells.length/k)*one,height:50,fill:'none',stroke:'var(--edge)','stroke-width':2.6,'vector-effect':'non-scaling-stroke'});
+}
+function wholesOf(total, k, f){
+  const n = Math.max(1, Math.ceil(total/k));
+  return mk(n, w => mk(k, i => f(w*k+i)));
+}
+
+function render(){
+  const {a,b} = S, sym = mode==='add' ? '+' : mode==='sub' ? '−' : '?';
+  for(const key of ['a','b']){
+    const f = S[key], box = $('f'+key);
+    $('n'+key).textContent = f.n; $('d'+key).textContent = f.d;
+    const q = (p,s) => box.querySelector(`[data-p="${p}"][data-s="${s}"]`);
+    q('n',-1).disabled = f.n<=1; q('n',1).disabled = f.n>=f.d;
+    q('d',-1).disabled = f.d<=1; q('d',1).disabled = f.d>=MAXD;
+  }
+  ['Cmp','Add','Sub'].forEach(x => $('m'+x).setAttribute('aria-pressed', mode===x.toLowerCase()));
+
+  const bad = mode==='sub' && a.n*b.d < b.n*a.d;
+  $('warn').hidden = !bad; $('calcCard').hidden = bad; $('vis').hidden = bad;
+  if(bad){ $('op').textContent = '−'; return; }
+
+  const na=a.n, da=a.d, nb=b.n, db=b.d, eq = da===db;
+  const ma = eq?1:db, mb = eq?1:da, k = eq?da:da*db;      // der Trick: mit dem anderen Nenner erweitern
+  const A = na*ma, B = nb*mb;
+  const cmp = A<B?'<':A>B?'>':'=';
+  const R = mode==='add' ? A+B : mode==='sub' ? A-B : 0;
+  const g = R ? gcd(R,k) : 1, Rn = R/g, Rk = R ? k/g : 1;
+  const nice = lcm(da,db);
+
+  $('op').textContent = mode==='cmp' ? (stage>=3 ? cmp : '?') : sym;
+
+  // Schritt-Schalter
+  $('stages').innerHTML = STAGES.map((t,i) => `<button data-i="${i}" aria-pressed="${i===stage}">${i+1} · ${t}</button>`).join('')
+    + `<button id="next" ${stage>=4?'disabled':''}>Weiter ▶</button>`;
+  $('stages').querySelectorAll('[data-i]').forEach(x => x.onclick = () => { stage = Number(x.dataset.i); render(); });
+  $('next').onclick = () => { stage = Math.min(4, stage+1); render(); };
+
+  // Text und Rechnung
+  const mixed = x => `${Math.floor(x/Rk)} ${fr(x%Rk,Rk)}`;
+  let what = '', L = '';
+  const head = `<div class="line res head"><span class="ca">${fr(na,da)}</span> ${sym} <span class="cb">${fr(nb,db)}</span></div>`;
+  if(stage===0) what = eq ? 'Beide Brüche haben schon denselben Nenner. Der Trick ist hier nicht nötig.'
+                          : 'Die Nenner sind verschieden, die Stücke verschieden groß. Wir brauchen gleiche Nenner.';
+  if(stage===1) what = eq ? 'Nichts zu erweitern: Die Nenner sind schon gleich.'
+                          : `Schritt 1: Der erste Bruch wird mit ${db} erweitert, dem Nenner des anderen Bruchs.`;
+  if(stage===2) what = eq ? 'Nichts zu erweitern: Die Nenner sind schon gleich.'
+                          : `Schritt 2: Der zweite Bruch wird mit ${da} erweitert, dem Nenner des ersten Bruchs. Jetzt haben beide den Nenner ${k}.`;
+  if(stage===3) what = mode==='cmp' ? 'Gleiche Nenner: Jetzt vergleichen wir nur noch die Zähler.'
+        : mode==='add' ? 'Gleich große Stücke werden gezählt: Zähler addieren, der Nenner bleibt.'
+        : 'Gleich große Stücke werden weggenommen: Zähler subtrahieren, der Nenner bleibt.';
+  if(stage===4) what = mode==='cmp' ? 'Ergebnis des Vergleichs.'
+        : R===0 ? 'Es bleibt nichts übrig.'
+        : g>1 ? `Der Trick liefert nicht immer den kleinsten Nenner. Wir kürzen mit ${g}.` : 'Das Ergebnis lässt sich nicht weiter kürzen.';
+
+  let html = head;
+  if(!eq && (stage===1 || stage===2)){
+    const rows = [exSvg([na,da],[A,k],`· ${ma}`,'var(--a)','var(--b)')];
+    if(stage>=2) rows.push(exSvg([nb,db],[B,k],`· ${mb}`,'var(--b)','var(--a)'));
+    html += `<div class="exrow">${rows.join('')}</div>`;
+  }
+  if(stage>=3){
+    if(mode==='cmp') html += `<div class="line res"><span class="nw">${fr(A,k)} ${cmp} ${fr(B,k)}</span><span class="nw">Zähler: ${A} ${cmp} ${B}</span></div>`;
+    else html += `<div class="line res">${fr(A,k)} ${sym} ${fr(B,k)} = ${fr(`${A} ${sym} ${B}`,k)} = ${fr(R,k)}</div>`;
+  }
+  if(stage>=4){
+    if(mode==='cmp') html += `<div class="line res"><span class="ca">${fr(na,da)}</span> ${cmp} <span class="cb">${fr(nb,db)}</span></div>`;
+    else {
+      if(R>0 && g>1) html += `<div class="exrow">${exSvg([R,k],[Rn,Rk],`: ${g}`,'var(--r)','var(--ink)')}</div>`;
+      let res = R===0 ? '0' : Rn>Rk ? (Rn%Rk===0 ? `${fr(Rn,Rk)} = ${Rn/Rk}` : `${fr(Rn,Rk)} = ${mixed(Rn)}`) : Rn===Rk ? `${fr(Rn,Rk)} = 1` : fr(Rn,Rk);
+      html += `<div class="line res"><span class="nw"><span class="ca">${fr(na,da)}</span> ${sym} <span class="cb">${fr(nb,db)}</span> = <span class="cr">${res}</span></span></div>`;
+    }
+    if(nice<k) html += `<div class="small" style="text-align:center;margin-top:6px">Kleinster gemeinsamer Nenner wäre ${nice}. Der Trick klappt trotzdem immer.</div>`;
+  }
+  $('what').textContent = what; $('calc').innerHTML = html;
+
+  // Bilder
+  const own = (n,d,c) => mk(d, i => i<n ? c:'e');
+  const sub = (n,m2,c,kk) => mk(kk, i => i<n*m2 ? c:'e');       // auf kk Stücke verfeinert
+  let groups, rows;
+  const A1 = stage>=1 && !eq, B1 = stage>=2 && !eq;
+  const gA = {w:[A1 ? sub(na,ma,'a',k) : own(na,da,'a')], m:A1?ma:1, cap:`<span class="ca">${fr(na,da)}${A1?` = ${fr(A,k)}`:''}</span>`};
+  const gB = {w:[B1 ? sub(nb,mb,'b',k) : own(nb,db,'b')], m:B1?mb:1, cap:`<span class="cb">${fr(nb,db)}${B1?` = ${fr(B,k)}`:''}</span>`};
+  const rA = {lab:`<span class="ca">${fr(A1?A:na,A1?k:da)}</span>`, cells:gA.w[0], k:gA.w[0].length, m:gA.m};
+  const rB = {lab:`<span class="cb">${fr(B1?B:nb,B1?k:db)}</span>`, cells:gB.w[0], k:gB.w[0].length, m:gB.m};
+  let signs = [mode==='cmp' ? (stage>=3?cmp:'?') : sym];
+  if(stage<3 || mode==='cmp'){ groups=[gA,gB]; rows=[rA,rB]; }
+  else if(stage===3){
+    const f = mode==='add' ? i => i<A ? 'a' : i<A+B ? 'b' : 'e' : i => i<R ? 'a' : i<A ? 'x' : 'e';
+    const w = wholesOf(mode==='add'?A+B:A, k, f);
+    groups=[{w, m:1, cap:fr(R,k)}];
+    rows=[{...rA,cells:sub(na,ma,'a',k),k,m:ma},{...rB,cells:sub(nb,mb,'b',k),k,m:mb},{lab:fr(R,k),cells:w.flat(),k,m:1}];
+  } else {
+    const w = wholesOf(Math.max(Rn,1), Rk, i => i<Rn ? 'r':'e');
+    const cap = `<span class="cr">${R===0?'0':fr(Rn,Rk)}</span>`;
+    groups=[{w, m:1, cap}];
+    const f = mode==='add' ? i => i<A ? 'a' : i<A+B ? 'b' : 'e' : i => i<R ? 'a' : i<A ? 'x' : 'e';
+    rows=[{...rA,cells:sub(na,ma,'a',k),k,m:ma},{...rB,cells:sub(nb,mb,'b',k),k,m:mb},
+          {lab:`<span class="cr">${R===0?'0':fr(Rn,Rk)}</span>`,cells:wholesOf(Math.max(Rn,1),Rk,i=>i<Rn?'r':'e').flat(),k:Rk,m:1}];
+  }
+  const pies = $('pies'); pies.innerHTML = '';
+  groups.forEach((gr,i) => {
+    if(i>0){ const o = document.createElement('div'); o.className='opsym'; o.textContent = signs[0]; pies.appendChild(o); }
+    const d = document.createElement('div'); d.className = 'grp';
+    const r = document.createElement('div'); r.className = 'row'; d.appendChild(r);
+    gr.w.forEach(cells => pieSvg(r, cells, gr.m));
+    const c = document.createElement('div'); c.innerHTML = gr.cap; c.style.fontWeight = 600; d.appendChild(c);
+    pies.appendChild(d);
+  });
+  $('legend').innerHTML = stage===3 && mode==='sub'
+    ? `<span><i style="background:var(--a)"></i>bleibt übrig</span><span><i style="background:repeating-linear-gradient(45deg,var(--b) 0 3px,var(--empty) 3px 6px)"></i>weggenommen</span>`
+    : stage===3 && mode==='add' ? `<span><i style="background:var(--a)"></i>erster Bruch</span><span><i style="background:var(--b)"></i>zweiter Bruch</span>`
+    : stage>=4 && mode!=='cmp' ? `<span><i style="background:var(--r)"></i>Ergebnis</span>` : '';
+  $('bars').innerHTML = '';
+  const scale = Math.max(1, ...rows.map(r => Math.ceil(r.cells.length / r.k)));
+  rows.forEach(r => drawStrip(r.lab, r.cells, r.k, r.m, scale));
+}
+
+function random(){
+  const r = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  let d1 = r(2,9), d2 = r(2,9);
+  if(d1===d2) d2 = d2%9+2;
+  S.a = {d:d1, n:r(1,d1)}; S.b = {d:d2, n:r(1,d2)};
+  if(mode==='sub' && S.a.n*S.b.d < S.b.n*S.a.d){ const t = S.a; S.a = S.b; S.b = t; }
+  stage = 0; render();
+}
+buildControls('a'); buildControls('b');
+$('mCmp').onclick = () => { mode='cmp'; render(); };
+$('mAdd').onclick = () => { mode='add'; render(); };
+$('mSub').onclick = () => { mode='sub'; render(); };
+$('swap').onclick = () => { const t = S.a; S.a = S.b; S.b = t; render(); };
+$('rand').onclick = random;
+render();
+</script>
+</body>
+</html>
